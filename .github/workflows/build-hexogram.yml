@@ -8,7 +8,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
 
     steps:
       - name: Checkout repository
@@ -21,16 +21,25 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Setup MSVC x64
+      - name: Setup MSVC x64 (14.44)
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+          toolset: '14.44'
+
+      - name: Cache ThirdParty and Libraries
+        uses: actions/cache@v4
+        with:
+          path: |
+            ..\ThirdParty
+            ..\Libraries
+          key: win-x64-libs-v1
 
       - name: Prepare dependencies
         shell: cmd
         run: |
-          mkdir ..\ThirdParty
-          mkdir ..\Libraries
+          if not exist ..\ThirdParty mkdir ..\ThirdParty
+          if not exist ..\Libraries mkdir ..\Libraries
           Telegram\build\prepare\win.bat
 
       - name: Configure and Build HexoGram
