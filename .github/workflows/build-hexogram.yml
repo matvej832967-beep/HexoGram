@@ -31,13 +31,14 @@ jobs:
           arch: x64
           toolset: '14.44'
 
-      - name: Cache ThirdParty and Libraries
-        uses: actions/cache@v4
+      - name: Restore Libraries Cache
+        id: cache-libs
+        uses: actions/cache/restore@v4
         with:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v2
+          key: win-x64-libs-v3
 
       - name: Prepare dependencies
         shell: cmd
@@ -45,6 +46,15 @@ jobs:
           if not exist ..\ThirdParty mkdir ..\ThirdParty
           if not exist ..\Libraries mkdir ..\Libraries
           Telegram\build\prepare\win.bat
+
+      - name: Save Libraries Cache Always
+        if: always() && steps.cache-libs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ..\ThirdParty
+            ..\Libraries
+          key: win-x64-libs-v3
 
       - name: Configure and Build HexoGram
         shell: cmd
@@ -62,4 +72,3 @@ jobs:
             out/Release/AyuGram.exe
             out/Release/Updater.exe
             out/Release/modules/
-
