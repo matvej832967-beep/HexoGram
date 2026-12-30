@@ -5,6 +5,9 @@ on:
   push:
     branches: [ dev ]
 
+env:
+  SKIP_DUMPSYMS: '1'
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -33,7 +36,7 @@ jobs:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v1
+          key: win-x64-libs-v2
 
       - name: Prepare dependencies
         shell: cmd
