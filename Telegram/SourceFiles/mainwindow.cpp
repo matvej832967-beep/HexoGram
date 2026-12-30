@@ -1,3 +1,8 @@
+﻿#ifdef Q_OS_WIN
+#include <windows.h>
+#include <dwmapi.h>
+#pragma comment(lib, "dwmapi.lib")
+#endif
 /*
 This file is part of Telegram Desktop,
 the official desktop application for the Telegram messaging service.
@@ -810,3 +815,4 @@ void MainWindow::handleStartFiles(QStringList paths) {
 }
 
 MainWindow::~MainWindow() = default;
+
