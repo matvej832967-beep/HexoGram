@@ -43,7 +43,7 @@ jobs:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v4
+          key: win-x64-libs-v5
 
       - name: Prepare dependencies
         shell: cmd
@@ -52,14 +52,13 @@ jobs:
           if not exist ..\Libraries mkdir ..\Libraries
           Telegram\build\prepare\win.bat
 
-      - name: Prune build artifacts for cache (<10GB)
+      - name: Prune build artifacts for cache (<3GB)
         if: always()
         shell: pwsh
         run: |
-          Get-ChildItem "..\Libraries" -Directory | Where-Object { $_.Name -notin @("win64", "tdesktop_rust") } | ForEach-Object {
-            Get-ChildItem $_.FullName -Recurse -Directory -Include "build","builddir-debug","builddir-release",".git","out" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-          }
+          Remove-Item "..\ThirdParty\rust" -Recurse -Force -ErrorAction SilentlyContinue
           Remove-Item "..\Libraries\tdesktop_rust\target" -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "..\Libraries","..\ThirdParty" -Recurse -Directory -Force -Include ".git","build","builddir-debug","builddir-release","out" -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch "tdesktop_rust\\out" -and $_.FullName -notmatch "\\win64\\" } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Save Libraries Cache Always
         if: always() && steps.cache-libs.outputs.cache-hit != 'true'
@@ -68,7 +67,7 @@ jobs:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v4
+          key: win-x64-libs-v5
 
       - name: Configure and Build HexoGram
         shell: cmd

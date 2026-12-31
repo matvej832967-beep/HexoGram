@@ -2114,9 +2114,9 @@ win:
     SET "RUSTC_BOOTSTRAP="
     SET "LIBCLANG_PATH=C:\Program Files\LLVM\bin"
     cargo run --target x86_64-pc-windows-msvc --manifest-path ..\wallet-engine\bindgen\cpp\bindgen\Cargo.toml -- ^
-        --library --out-dir out\\include\\wallet_engine ^
-        target\\%RUST_TARGET%\\release\\tdesktop_rust.dll
-    move out\\include\\wallet_engine\\wallet_engine.cpp out\\src\\wallet_engine\\wallet_engine.cpp
+        --library --out-dir out\include\wallet_engine ^
+        target\%RUST_TARGET%\release\tdesktop_rust.dll
+    move out\include\wallet_engine\wallet_engine.cpp out\src\wallet_engine\wallet_engine.cpp
 mac:
     export RUSTUP_HOME=$THIRDPARTY_DIR/rust/rustup
     export CARGO_HOME=$THIRDPARTY_DIR/rust/cargo
