@@ -31,6 +31,11 @@ jobs:
           arch: x64
           toolset: '14.44'
 
+      - name: Ensure LLVM installed
+        shell: cmd
+        run: |
+          if not exist "C:\Program Files\LLVM\bin\libclang.dll" choco install llvm -y --no-progress
+
       - name: Restore Libraries Cache
         id: cache-libs
         uses: actions/cache/restore@v4
@@ -38,7 +43,7 @@ jobs:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v3
+          key: win-x64-libs-v4
 
       - name: Prepare dependencies
         shell: cmd
@@ -47,6 +52,15 @@ jobs:
           if not exist ..\Libraries mkdir ..\Libraries
           Telegram\build\prepare\win.bat
 
+      - name: Prune build artifacts for cache (<10GB)
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem "..\Libraries" -Directory | Where-Object { $_.Name -notin @("win64", "tdesktop_rust") } | ForEach-Object {
+            Get-ChildItem $_.FullName -Recurse -Directory -Include "build","builddir-debug","builddir-release",".git","out" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          Remove-Item "..\Libraries\tdesktop_rust\target" -Recurse -Force -ErrorAction SilentlyContinue
+
       - name: Save Libraries Cache Always
         if: always() && steps.cache-libs.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -54,7 +68,7 @@ jobs:
           path: |
             ..\ThirdParty
             ..\Libraries
-          key: win-x64-libs-v3
+          key: win-x64-libs-v4
 
       - name: Configure and Build HexoGram
         shell: cmd

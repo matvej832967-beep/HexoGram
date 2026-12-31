@@ -2111,8 +2111,9 @@ win:
     copy ..\\tmath\\include\\tmath.h out\\include\\tmath\\tmath.h
     xcopy /E /I /Y /Q ..\\tmath\\replay out\\include\\tmath
     copy ..\\tmarkdown\\include\\tmarkdown.h out\\include\\tmarkdown\\tmarkdown.h
-    SET "PATH=C:\Program Files\LLVM\bin;%PATH%"
-    cargo run --target x86_64-pc-windows-msvc --manifest-path ..\\wallet-engine\\bindgen\\cpp\\bindgen\\Cargo.toml --locked -- ^
+    SET "RUSTC_BOOTSTRAP="
+    SET "LIBCLANG_PATH=C:\Program Files\LLVM\bin"
+    cargo run --target x86_64-pc-windows-msvc --manifest-path ..\wallet-engine\bindgen\cpp\bindgen\Cargo.toml -- ^
         --library --out-dir out\\include\\wallet_engine ^
         target\\%RUST_TARGET%\\release\\tdesktop_rust.dll
     move out\\include\\wallet_engine\\wallet_engine.cpp out\\src\\wallet_engine\\wallet_engine.cpp
@@ -2169,4 +2170,5 @@ if win:
     subprocess.run('chcp ' + currentCodePage + ' > nul', shell=True, env=modifiedEnv)
 else:
     runStages()
+
 
